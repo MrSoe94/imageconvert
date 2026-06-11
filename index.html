@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PixelForge - Premium Image Converter</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f5f3ff',
+                            100: '#ede9fe',
+                            500: '#8b5cf6',
+                            600: '#7c3aed',
+                            700: '#6d28d9',
+                            900: '#4c1d95',
+                        },
+                        darkBg: '#0b0f19',
+                        darkCard: '#151b2c',
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- JSZip CDN untuk fitur download semua sebagai ZIP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <style>
+        /* Sembunyikan scrollbar default untuk tampilan yang lebih mulus */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b0f19;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #272f44;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #8b5cf6;
+        }
+    </style>
+</head>
+<body class="bg-darkBg text-slate-100 min-h-screen font-sans antialiased selection:bg-brand-500 selection:text-white">
+
+    <!-- Kontainer Utama -->
+    <div class="flex flex-col min-h-screen">
+        
+        <!-- Header -->
+        <header class="border-b border-slate-800 bg-darkCard/80 backdrop-blur-md sticky top-0 z-50 px-4 py-3 sm:px-6">
+            <div class="max-w-7xl mx-auto flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="p-2 bg-gradient-to-tr from-brand-600 to-indigo-500 rounded-xl shadow-lg shadow-brand-500/20">
+                        <i data-lucide="image" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold tracking-tight bg-gradient-to-r from-white to-slate-400 bg-clip-text text-transparent">
+                            PixelForge <span class="text-brand-500 text-sm font-semibold px-2 py-0.5 rounded-full bg-brand-500/10 border border-brand-500/20 ml-1">Pro</span>
+                        </h1>
+                        <p class="text-xs text-slate-400 hidden sm:block">Konverter Gambar Instan & Aman di Browser Anda</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span class="flex items-center text-xs text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-full">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 mr-1.5 animate-pulse"></span>
+                        100% Client-Side (Privasi Aman)
+                    </span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="flex-grow max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 flex flex-col lg:flex-row gap-6">
+            
+            <!-- Panel Kiri: Pengaturan Global & Dropzone -->
+            <div class="w-full lg:w-5/12 flex flex-col gap-6">
+                
+                <!-- Card Pengaturan Konversi -->
+                <div class="bg-darkCard border border-slate-800 rounded-2xl p-6 shadow-xl relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-brand-500/5 rounded-full blur-3xl pointer-events-none"></div>
+                    
+                    <div class="flex items-center space-x-2.5 mb-6 border-b border-slate-800/60 pb-4">
+                        <i data-lucide="sliders" class="w-5 h-5 text-brand-500"></i>
+                        <h2 class="text-lg font-semibold text-slate-100">Pengaturan Konversi</h2>
+                    </div>
+
+                    <div class="space-y-5">
+                        <!-- Format Output -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Format Tujuan</label>
+                            <div class="grid grid-cols-3 gap-2" id="formatSelector">
+                                <button type="button" data-format="image/png" class="format-btn py-2.5 px-3 rounded-xl border text-sm font-medium transition duration-200 bg-brand-500/10 border-brand-500 text-brand-400 shadow-md shadow-brand-500/5">
+                                    PNG
+                                </button>
+                                <button type="button" data-format="image/jpeg" class="format-btn py-2.5 px-3 rounded-xl border border-slate-800 bg-slate-900/50 hover:bg-slate-800 text-slate-300 hover:text-white text-sm font-medium transition duration-200">
+                                    JPG/JPEG
+                                </button>
+                                <button type="button" data-format="image/webp" class="format-btn py-2.5 px-3 rounded-xl border border-slate-800 bg-slate-900/50 hover:bg-slate-800 text-slate-300 hover:text-white text-sm font-medium transition duration-200">
+                                    WebP
+                                </button>
+                                <button type="button" data-format="image/bmp" class="format-btn py-2.5 px-3 rounded-xl border border-slate-800 bg-slate-900/50 hover:bg-slate-800 text-slate-300 hover:text-white text-sm font-medium transition duration-200">
+                                    BMP
+                                </button>
+                                <button type="button" data-format="image/gif" class="format-btn py-2.5 px-3 rounded-xl border border-slate-800 bg-slate-900/50 hover:bg-slate-800 text-slate-300 hover:text-white text-sm font-medium transition duration-200">
+                                    GIF
+                                </button>
+                                <button type="button" data-format="image/x-icon" class="format-btn py-2.5 px-3 rounded-xl border border-slate-800 bg-slate-900/50 hover:bg-slate-800 text-slate-300 hover:text-white text-sm font-medium transition duration-200">
+                                    ICO
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Kualitas Gambar (Hanya untuk JPEG & WebP) -->
+                        <div id="qualityControl" class="hidden transition duration-300">
+                            <div class="flex justify-between items-center mb-2">
+                                <label class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Kualitas Kompresi</label>
+                                <span id="qualityVal" class="text-sm font-bold text-brand-400">80%</span>
+                            </div>
+                            <input type="range" id="qualityRange" min="5" max="100" value="80" class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-brand-500">
+                            <div class="flex justify-between text-[10px] text-slate-500 mt-1.5">
+                                <span>Kualitas Rendah (Kompresi Tinggi)</span>
+                                <span>Maksimal</span>
+                            </div>
+                        </div>
+
+                        <!-- Ukuran Gambar (Resize) -->
+                        <div class="border-t border-slate-800/60 pt-4">
+                            <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2.5">Opsi Ukuran (Resize)</label>
+                            
+                            <select id="resizeMode" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-slate-300 focus:outline-none focus:border-brand-500 transition">
+                                <option value="original">Tetap Ukuran Asli</option>
+                                <option value="percentage">Skala Persentase (%)</option>
+                                <option value="custom">Lebar & Tinggi Kustom (px)</option>
+                            </select>
+
+                            <!-- Kontrol Persentase -->
+                            <div id="resizePercentagePanel" class="hidden mt-3">
+                                <div class="flex justify-between items-center mb-2">
+                                    <span class="text-xs text-slate-400">Skala</span>
+                                    <span id="percentageVal" class="text-sm font-bold text-brand-400">100%</span>
+                                </div>
+                                <input type="range" id="percentageRange" min="10" max="200" value="100" class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-brand-500">
+                            </div>
+
+                            <!-- Kontrol Kustom px -->
+                            <div id="resizeCustomPanel" class="hidden grid grid-cols-2 gap-3 mt-3">
+                                <div>
+                                    <label class="block text-[10px] text-slate-400 mb-1">Lebar (px)</label>
+                                    <input type="number" id="customWidth" placeholder="Lbr" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-brand-500">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] text-slate-400 mb-1">Tinggi (px)</label>
+                                    <input type="number" id="customHeight" placeholder="Tgg" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-brand-500">
+                                </div>
+                                <div class="col-span-2 flex items-center space-x-2 mt-1">
+                                    <input type="checkbox" id="keepAspectRatio" checked class="rounded border-slate-800 text-brand-500 focus:ring-brand-500/20 bg-slate-900 w-4 h-4">
+                                    <label for="keepAspectRatio" class="text-xs text-slate-400 cursor-pointer select-none">Pertahankan Rasio Aspek</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Opsi Latar Belakang Transparansi (Untuk JPG yang tidak mendukung transparansi) -->
+                        <div id="transparencyPanel" class="hidden border-t border-slate-800/60 pt-4">
+                            <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Latar Belakang Gambar Transparan</label>
+                            <p class="text-[10px] text-slate-500 mb-3">Format output ini tidak mendukung transparansi. Pilih warna pengisi:</p>
+                            <div class="flex items-center space-x-3">
+                                <input type="color" id="bgColorPicker" value="#ffffff" class="w-9 h-9 bg-transparent border-0 rounded cursor-pointer">
+                                <div class="text-xs">
+                                    <span class="text-slate-300 block font-medium">Warna Pengisi Latar</span>
+                                    <span id="bgColorHex" class="text-slate-500 font-mono">#ffffff</span>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Dropzone Area -->
+                <div id="dropzone" class="border-2 border-dashed border-slate-800 hover:border-brand-500/80 bg-darkCard/40 hover:bg-brand-500/5 rounded-2xl p-8 text-center cursor-pointer transition duration-300 group flex flex-col items-center justify-center min-h-[220px]">
+                    <input type="file" id="fileInput" multiple accept="image/*" class="hidden">
+                    <div class="w-14 h-14 bg-slate-800/50 group-hover:bg-brand-500/10 rounded-full flex items-center justify-center text-slate-400 group-hover:text-brand-400 transition duration-300 mb-4">
+                        <i data-lucide="upload-cloud" class="w-7 h-7"></i>
+                    </div>
+                    <p class="text-slate-200 font-medium mb-1 group-hover:text-white transition">Tarik & Lepaskan Gambar di sini</p>
+                    <p class="text-xs text-slate-500 mb-3">Atau klik untuk menjelajahi berkas komputer Anda</p>
+                    <span class="text-[10px] text-slate-600 bg-slate-900 px-3 py-1.5 rounded-md border border-slate-800">PNG, JPG, WebP, BMP, GIF, ICO</span>
+                </div>
+
+            </div>
+
+            <!-- Panel Kanan: Daftar File, Progress & Aksi -->
+            <div class="w-full lg:w-7/12 flex flex-col">
+                <div class="bg-darkCard border border-slate-800 rounded-2xl p-6 shadow-xl flex flex-col flex-grow min-h-[400px]">
+                    
+                    <!-- Header List -->
+                    <div class="flex items-center justify-between mb-4 border-b border-slate-800/60 pb-4">
+                        <div class="flex items-center space-x-2">
+                            <i data-lucide="list-ordered" class="w-5 h-5 text-brand-500"></i>
+                            <h2 class="text-lg font-semibold text-slate-100">Antrean Gambar</h2>
+                            <span id="queueCount" class="text-xs bg-slate-800 text-slate-300 font-bold px-2 py-0.5 rounded-full">0</span>
+                        </div>
+                        <button id="clearQueueBtn" class="hidden text-xs text-rose-400 hover:text-rose-300 flex items-center space-x-1 px-2.5 py-1.5 rounded-lg hover:bg-rose-500/10 transition">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            <span>Bersihkan</span>
+                        </button>
+                    </div>
+
+                    <!-- Empty State -->
+                    <div id="emptyState" class="flex-grow flex flex-col items-center justify-center text-center py-12">
+                        <div class="text-slate-600 mb-3">
+                            <i data-lucide="image-off" class="w-16 h-16 stroke-[1.2]"></i>
+                        </div>
+                        <p class="text-slate-400 font-medium">Belum ada gambar yang dipilih</p>
+                        <p class="text-xs text-slate-600 max-w-xs mt-1">Silakan unggah atau seret berkas gambar Anda ke area dropzone di sebelah kiri.</p>
+                    </div>
+
+                    <!-- File List Scrollable -->
+                    <div id="fileList" class="flex-grow space-y-3 overflow-y-auto max-h-[480px] pr-1 hidden">
+                        <!-- Item template diletakkan di JS secara dinamis -->
+                    </div>
+
+                    <!-- Bottom Action Bar (Muncul hanya ketika ada file di antrean) -->
+                    <div id="actionContainer" class="hidden border-t border-slate-800/80 pt-5 mt-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <!-- Ringkasan Ukuran/Penghematan -->
+                            <div class="text-xs text-slate-400 flex flex-col space-y-1">
+                                <div class="flex items-center space-x-1.5">
+                                    <span>Total Ukuran Awal:</span>
+                                    <span id="totalInputSize" class="font-semibold text-slate-200">-</span>
+                                </div>
+                                <div id="totalSavingsContainer" class="hidden flex items-center space-x-1.5">
+                                    <span>Total Hasil Konversi:</span>
+                                    <span id="totalOutputSize" class="font-semibold text-brand-400">-</span>
+                                    <span id="totalSavingsPercent" class="text-emerald-400 font-bold bg-emerald-500/10 px-1.5 py-0.5 rounded"></span>
+                                </div>
+                            </div>
+
+                            <!-- Tombol Aksi -->
+                            <div class="flex items-center space-x-3 self-end sm:self-center">
+                                <button id="convertBtn" class="flex items-center space-x-2 bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 text-white font-semibold px-5 py-2.5 rounded-xl shadow-lg shadow-brand-600/20 active:scale-[0.98] transition">
+                                    <i data-lucide="play" class="w-4 h-4 fill-white"></i>
+                                    <span>Konversi Semua</span>
+                                </button>
+                                <button id="downloadAllBtn" class="hidden flex items-center space-x-2 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-5 py-2.5 rounded-xl shadow-lg shadow-emerald-600/20 active:scale-[0.98] transition">
+                                    <i data-lucide="download" class="w-4 h-4"></i>
+                                    <span>Unduh Semua (.ZIP)</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </main>
+
+        <!-- Footer -->
+        <footer class="border-t border-slate-800/80 py-6 px-4 bg-darkCard/30 text-center text-xs text-slate-500">
+            <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+                <p>&copy; 2026 PixelForge. Seluruh hak cipta dilindungi. Proses konversi sepenuhnya offline dan privat.</p>
+                <div class="flex space-x-4">
+                    <span class="hover:text-slate-400 transition cursor-help flex items-center"><i data-lucide="shield-check" class="w-3.5 h-3.5 mr-1 text-emerald-400"></i> Serverless</span>
+                    <span class="hover:text-slate-400 transition cursor-help flex items-center"><i data-lucide="zap" class="w-3.5 h-3.5 mr-1 text-yellow-400"></i> Instan</span>
+                </div>
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- Notification Toast System -->
+    <div id="toastContainer" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 max-w-sm w-full"></div>
+
+    <!-- JS Logic -->
+    <script>
+        // Inisialisasi Lucide Icons
+        lucide.createIcons();
+
+        // Elemen-elemen DOM utama
+        const dropzone = document.getElementById('dropzone');
+        const fileInput = document.getElementById('fileInput');
+        const fileList = document.getElementById('fileList');
+        const emptyState = document.getElementById('emptyState');
+        const queueCount = document.getElementById('queueCount');
+        const clearQueueBtn = document.getElementById('clearQueueBtn');
+        const actionContainer = document.getElementById('actionContainer');
+        const formatSelector = document.getElementById('formatSelector');
+        const qualityControl = document.getElementById('qualityControl');
+        const qualityRange = document.getElementById('qualityRange');
+        const qualityVal = document.getElementById('qualityVal');
+        const resizeMode = document.getElementById('resizeMode');
+        const resizePercentagePanel = document.getElementById('resizePercentagePanel');
+        const percentageRange = document.getElementById('percentageRange');
+        const percentageVal = document.getElementById('percentageVal');
+        const resizeCustomPanel = document.getElementById('resizeCustomPanel');
+        const customWidth = document.getElementById('customWidth');
+        const customHeight = document.getElementById('customHeight');
+        const keepAspectRatio = document.getElementById('keepAspectRatio');
+        const transparencyPanel = document.getElementById('transparencyPanel');
+        const bgColorPicker = document.getElementById('bgColorPicker');
+        const bgColorHex = document.getElementById('bgColorHex');
+        const convertBtn = document.getElementById('convertBtn');
+        const downloadAllBtn = document.getElementById('downloadAllBtn');
+        const totalInputSizeDisp = document.getElementById('totalInputSize');
+        const totalOutputSizeDisp = document.getElementById('totalOutputSize');
+        const totalSavingsPercentDisp = document.getElementById('totalSavingsPercent');
+        const totalSavingsContainer = document.getElementById('totalSavingsContainer');
+        const toastContainer = document.getElementById('toastContainer');
+
+        // State Global Aplikasi
+        let filesArray = [];
+        let outputMimeType = 'image/png'; // Default ke PNG
+
+        // --- MANAJEMEN TOAST NOTIFIKASI ---
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `flex items-center p-4 rounded-xl border shadow-lg transform translate-y-2 opacity-0 transition duration-300 ease-out bg-slate-900/90 backdrop-blur border-slate-800`;
+            
+            let iconColor = 'text-brand-500';
+            let iconName = 'info';
+            
+            if (type === 'success') {
+                iconColor = 'text-emerald-400';
+                iconName = 'check-circle';
+            } else if (type === 'error') {
+                iconColor = 'text-rose-400';
+                iconName = 'alert-triangle';
+            }
+
+            toast.innerHTML = `
+                <div class="${iconColor} mr-3">
+                    <i data-lucide="${iconName}" class="w-5 h-5"></i>
+                </div>
+                <div class="text-xs font-medium text-slate-200 flex-grow">${message}</div>
+                <button class="ml-4 text-slate-500 hover:text-slate-300 focus:outline-none" onclick="this.parentElement.remove()">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            `;
+            
+            toastContainer.appendChild(toast);
+            lucide.createIcons({attrs: {class: 'w-4 h-4'}});
+
+            // Animate In
+            setTimeout(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            }, 50);
+
+            // Animate Out & Remove
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        // --- FORMAT SELECTOR LOGIC ---
+        formatSelector.addEventListener('click', (e) => {
+            const btn = e.target.closest('.format-btn');
+            if (!btn) return;
+
+            // Atur gaya aktif/nonaktif pada tombol-tombol
+            document.querySelectorAll('.format-btn').forEach(b => {
+                b.className = 'format-btn py-2.5 px-3 rounded-xl border border-slate-800 bg-slate-900/50 hover:bg-slate-800 text-slate-300 hover:text-white text-sm font-medium transition duration-200';
+            });
+            btn.className = 'format-btn py-2.5 px-3 rounded-xl border text-sm font-medium transition duration-200 bg-brand-500/10 border-brand-500 text-brand-400 shadow-md shadow-brand-500/5';
+
+            outputMimeType = btn.dataset.format;
+            
+            // Atur visibilitas panel kontrol berdasarkan format target
+            if (outputMimeType === 'image/jpeg' || outputMimeType === 'image/webp') {
+                qualityControl.classList.remove('hidden');
+            } else {
+                qualityControl.classList.add('hidden');
+            }
+
+            // JPG tidak mendukung transparansi, sediakan opsi background color
+            if (outputMimeType === 'image/jpeg') {
+                transparencyPanel.classList.remove('hidden');
+            } else {
+                transparencyPanel.classList.add('hidden');
+            }
+
+            // Reset status konversi lama jika jenis format diubah setelah konversi
+            resetConversionStatus();
+        });
+
+        // Event listener slider kualitas
+        qualityRange.addEventListener('input', () => {
+            qualityVal.textContent = `${qualityRange.value}%`;
+            resetConversionStatus();
+        });
+
+        // --- RESIZE OPTIONS LOGIC ---
+        resizeMode.addEventListener('change', () => {
+            const mode = resizeMode.value;
+            resizePercentagePanel.classList.add('hidden');
+            resizeCustomPanel.classList.add('hidden');
+
+            if (mode === 'percentage') {
+                resizePercentagePanel.classList.remove('hidden');
+            } else if (mode === 'custom') {
+                resizeCustomPanel.classList.remove('hidden');
+            }
+            resetConversionStatus();
+        });
+
+        percentageRange.addEventListener('input', () => {
+            percentageVal.textContent = `${percentageRange.value}%`;
+            resetConversionStatus();
+        });
+
+        customWidth.addEventListener('input', () => resetConversionStatus());
+        customHeight.addEventListener('input', () => resetConversionStatus());
+
+        // Background color picker
+        bgColorPicker.addEventListener('input', (e) => {
+            bgColorHex.textContent = e.target.value.toUpperCase();
+            resetConversionStatus();
+        });
+
+        // --- EVENT HANDLERS DROPZONE & FILE INPUT ---
+        dropzone.addEventListener('click', () => fileInput.click());
+
+        dropzone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropzone.classList.add('border-brand-500', 'bg-brand-500/5');
+        });
+
+        dropzone.addEventListener('dragleave', () => {
+            dropzone.classList.remove('border-brand-500', 'bg-brand-500/5');
+        });
+
+        dropzone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropzone.classList.remove('border-brand-500', 'bg-brand-500/5');
+            
+            if (e.dataTransfer.files.length > 0) {
+                handleFiles(e.dataTransfer.files);
+            }
+        });
+
+        fileInput.addEventListener('change', () => {
+            if (fileInput.files.length > 0) {
+                handleFiles(fileInput.files);
+            }
+        });
+
+        // Menghapus status konversi yang ada agar pengguna tahu bahwa mengubah parameter memerlukan klik "Konversi" kembali
+        function resetConversionStatus() {
+            filesArray.forEach(fileObj => {
+                if (fileObj.status === 'success') {
+                    fileObj.status = 'ready';
+                    fileObj.outputBlob = null;
+                    fileObj.outputSize = null;
+                }
+            });
+            updateFileListUI();
+            downloadAllBtn.classList.add('hidden');
+            convertBtn.classList.remove('hidden');
+            totalSavingsContainer.classList.add('hidden');
+        }
+
+        // --- MEMPROSES BERKAS GAMBAR YANG DIUNGGAH ---
+        function handleFiles(files) {
+            let loadedCount = 0;
+            const targetCount = files.length;
+
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                if (!file.type.startsWith('image/')) {
+                    showToast(`File "${file.name}" bukan gambar yang valid!`, 'error');
+                    continue;
+                }
+
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const img = new Image();
+                    img.onload = function() {
+                        // Simpan informasi penting tentang file gambar
+                        const fileObj = {
+                            id: crypto.randomUUID(),
+                            file: file,
+                            name: file.name,
+                            originalSize: file.size,
+                            originalWidth: img.width,
+                            originalHeight: img.height,
+                            imgElement: img,
+                            status: 'ready', // ready, converting, success, error
+                            outputSize: null,
+                            outputBlob: null,
+                            outputName: getOutputFilename(file.name, outputMimeType)
+                        };
+
+                        filesArray.push(fileObj);
+                        loadedCount++;
+
+                        if (loadedCount === targetCount || i === files.length - 1) {
+                            updateFileListUI();
+                            showToast(`Berhasil memuat ${loadedCount} gambar ke antrean.`, 'success');
+                        }
+                    };
+                    img.src = event.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Helper untuk menghasilkan nama file output baru
+        function getOutputFilename(originalName, mimeType) {
+            const extMap = {
+                'image/png': 'png',
+                'image/jpeg': 'jpg',
+                'image/webp': 'webp',
+                'image/bmp': 'bmp',
+                'image/gif': 'gif',
+                'image/x-icon': 'ico'
+            };
+            const extension = extMap[mimeType] || 'png';
+            const dotIdx = originalName.lastIndexOf('.');
+            const baseName = dotIdx !== -1 ? originalName.substring(0, dotIdx) : originalName;
+            return `${baseName}.${extension}`;
+        }
+
+        // Helper untuk memformat ukuran byte ke satuan yang terbaca manusia
+        function formatBytes(bytes, decimals = 1) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const dm = decimals < 0 ? 0 : decimals;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+        }
+
+        // --- UPDATE TAMPILAN ANTREN FILE (UI) ---
+        function updateFileListUI() {
+            if (filesArray.length === 0) {
+                emptyState.classList.remove('hidden');
+                fileList.classList.add('hidden');
+                actionContainer.classList.add('hidden');
+                clearQueueBtn.classList.add('hidden');
+                queueCount.textContent = "0";
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            fileList.classList.remove('hidden');
+            actionContainer.classList.remove('hidden');
+            clearQueueBtn.classList.remove('hidden');
+            queueCount.textContent = filesArray.length;
+
+            fileList.innerHTML = '';
+
+            let totalInputSize = 0;
+
+            filesArray.forEach(fileObj => {
+                totalInputSize += fileObj.originalSize;
+                
+                const item = document.createElement('div');
+                item.className = `flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 bg-slate-900/50 border rounded-xl gap-4 transition duration-200 ${
+                    fileObj.status === 'success' ? 'border-emerald-500/30 bg-emerald-500/[0.01]' : 'border-slate-800'
+                }`;
+
+                // Status Bag / Lencana
+                let statusBadge = '';
+                if (fileObj.status === 'ready') {
+                    statusBadge = `<span class="text-[10px] bg-slate-800 text-slate-400 font-semibold px-2 py-0.5 rounded-md">Antrean</span>`;
+                } else if (fileObj.status === 'converting') {
+                    statusBadge = `<span class="text-[10px] bg-brand-500/20 text-brand-400 font-semibold px-2 py-0.5 rounded-md animate-pulse">Memproses...</span>`;
+                } else if (fileObj.status === 'success') {
+                    const savingsPercent = Math.round(((fileObj.originalSize - fileObj.outputSize) / fileObj.originalSize) * 100);
+                    const isSaved = savingsPercent > 0;
+                    statusBadge = `
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-[10px] bg-emerald-500/20 text-emerald-400 font-semibold px-2 py-0.5 rounded-md">Selesai</span>
+                            ${isSaved ? `<span class="text-[10px] bg-teal-500/20 text-teal-300 font-bold px-1.5 py-0.5 rounded-md">-${savingsPercent}%</span>` : ''}
+                        </div>
+                    `;
+                } else if (fileObj.status === 'error') {
+                    statusBadge = `<span class="text-[10px] bg-rose-500/20 text-rose-400 font-semibold px-2 py-0.5 rounded-md">Gagal</span>`;
+                }
+
+                // Kalkulasi ukuran dimensi saat ini
+                let targetDimensionsStr = `${fileObj.originalWidth} &times; ${fileObj.originalHeight} px`;
+                if (resizeMode.value === 'percentage') {
+                    const scale = parseInt(percentageRange.value) / 100;
+                    targetDimensionsStr = `${Math.round(fileObj.originalWidth * scale)} &times; ${Math.round(fileObj.originalHeight * scale)} px <span class="text-slate-500">(${percentageRange.value}%)</span>`;
+                } else if (resizeMode.value === 'custom') {
+                    const w = parseInt(customWidth.value) || fileObj.originalWidth;
+                    const h = parseInt(customHeight.value) || fileObj.originalHeight;
+                    targetDimensionsStr = `${w} &times; ${h} px`;
+                }
+
+                // Render Item HTML
+                item.innerHTML = `
+                    <div class="flex items-center space-x-3.5 w-full sm:w-auto">
+                        <!-- Thumbnail -->
+                        <div class="w-12 h-12 bg-slate-800 rounded-lg overflow-hidden flex-shrink-0 flex items-center justify-center border border-slate-700/50">
+                            <img src="${fileObj.imgElement.src}" class="max-w-full max-h-full object-cover">
+                        </div>
+                        
+                        <!-- Metadata Detail Gambar -->
+                        <div class="min-w-0 flex-grow">
+                            <div class="flex items-center space-x-2 flex-wrap gap-y-1">
+                                <h3 class="text-sm font-semibold text-slate-100 truncate max-w-[180px] sm:max-w-[240px]" title="${fileObj.name}">
+                                    ${fileObj.name}
+                                </h3>
+                                ${statusBadge}
+                            </div>
+                            <div class="text-[11px] text-slate-400 mt-1 flex flex-wrap gap-x-3 gap-y-0.5">
+                                <span>Asli: <strong class="text-slate-300">${formatBytes(fileObj.originalSize)}</strong> (${fileObj.originalWidth}x${fileObj.originalHeight})</span>
+                                <span class="hidden sm:inline text-slate-600">|</span>
+                                <span>Target: <strong class="text-brand-400">${targetDimensionsStr}</strong></span>
+                            </div>
+                            
+                            ${fileObj.status === 'success' ? `
+                                <div class="text-[11px] text-slate-400 mt-1.5 flex items-center space-x-2">
+                                    <i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400"></i>
+                                    <span>Hasil Konversi: <strong class="text-emerald-400">${formatBytes(fileObj.outputSize)}</strong></span>
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+
+                    <!-- Kolom Aksi / Download / Hapus -->
+                    <div class="flex items-center space-x-2.5 w-full sm:w-auto justify-end border-t sm:border-t-0 border-slate-800/60 pt-3 sm:pt-0">
+                        ${fileObj.status === 'success' ? `
+                            <button onclick="downloadSingleFile('${fileObj.id}')" class="flex items-center space-x-1.5 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 hover:text-emerald-300 text-xs font-semibold px-3 py-2 rounded-xl transition">
+                                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                                <span>Unduh</span>
+                            </button>
+                        ` : ''}
+                        
+                        <button onclick="removeFileFromQueue('${fileObj.id}')" class="text-slate-500 hover:text-rose-400 p-2 rounded-lg hover:bg-slate-800 transition">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                `;
+
+                fileList.appendChild(item);
+            });
+
+            lucide.createIcons();
+            totalInputSizeDisp.textContent = formatBytes(totalInputSize);
+        }
+
+        // --- MENGHAPUS SATU FILE DARI ANTRIAN ---
+        window.removeFileFromQueue = function(id) {
+            filesArray = filesArray.filter(fileObj => fileObj.id !== id);
+            updateFileListUI();
+            
+            // Periksa sisa file, jika ada yang belum sukses konversi, sembunyikan unduh semua
+            const allSuccess = filesArray.length > 0 && filesArray.every(f => f.status === 'success');
+            if (!allSuccess) {
+                downloadAllBtn.classList.add('hidden');
+                convertBtn.classList.remove('hidden');
+                totalSavingsContainer.classList.add('hidden');
+            } else {
+                calculateTotalSavings();
+            }
+        };
+
+        // --- MEMBERSIHKAN ANTRIAN SEUTUHNYA ---
+        clearQueueBtn.addEventListener('click', () => {
+            filesArray = [];
+            updateFileListUI();
+            downloadAllBtn.classList.add('hidden');
+            convertBtn.classList.remove('hidden');
+            totalSavingsContainer.classList.add('hidden');
+            showToast("Antrean gambar telah dikosongkan.", "info");
+        });
+
+        // --- LOGIK UTAMA KONVERSI GAMBAR (Canvas API) ---
+        convertBtn.addEventListener('click', async () => {
+            if (filesArray.length === 0) {
+                showToast("Tambahkan minimal 1 gambar untuk dikonversi.", "error");
+                return;
+            }
+
+            convertBtn.disabled = true;
+            convertBtn.innerHTML = `
+                <div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                <span>Mengonversi...</span>
+            `;
+
+            for (let i = 0; i < filesArray.length; i++) {
+                const fileObj = filesArray[i];
+                fileObj.status = 'converting';
+                updateFileListUI();
+
+                try {
+                    const result = await processImage(fileObj);
+                    fileObj.outputBlob = result.blob;
+                    fileObj.outputSize = result.blob.size;
+                    fileObj.outputName = getOutputFilename(fileObj.name, outputMimeType);
+                    fileObj.status = 'success';
+                } catch (err) {
+                    console.error(err);
+                    fileObj.status = 'error';
+                }
+                updateFileListUI();
+            }
+
+            convertBtn.disabled = false;
+            convertBtn.innerHTML = `
+                <i data-lucide="play" class="w-4 h-4 fill-white"></i>
+                <span>Konversi Semua</span>
+            `;
+            lucide.createIcons();
+
+            // Selesai Semua, Tampilkan Tombol Download ZIP & Hitung Hemat Ukuran
+            downloadAllBtn.classList.remove('hidden');
+            convertBtn.classList.add('hidden');
+            calculateTotalSavings();
+            showToast("Semua gambar berhasil dikonversi!", "success");
+        });
+
+        // Pemrosesan Gambar Individual Menggunakan Canvas
+        function processImage(fileObj) {
+            return new Promise((resolve, reject) => {
+                const img = fileObj.imgElement;
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+
+                // Hitung Dimensi Baru Sesuai Pengaturan
+                let targetWidth = fileObj.originalWidth;
+                let targetHeight = fileObj.originalHeight;
+
+                const mode = resizeMode.value;
+                if (mode === 'percentage') {
+                    const scale = parseInt(percentageRange.value) / 100;
+                    targetWidth = Math.round(fileObj.originalWidth * scale);
+                    targetHeight = Math.round(fileObj.originalHeight * scale);
+                } else if (mode === 'custom') {
+                    let w = parseInt(customWidth.value);
+                    let h = parseInt(customHeight.value);
+
+                    if (w && h) {
+                        targetWidth = w;
+                        targetHeight = h;
+                    } else if (w) {
+                        // Hanya diisi lebar, hitung tinggi proporsional jika centang rasio aspek aktif
+                        targetWidth = w;
+                        targetHeight = keepAspectRatio.checked ? Math.round((w / fileObj.originalWidth) * fileObj.originalHeight) : fileObj.originalHeight;
+                    } else if (h) {
+                        // Hanya diisi tinggi, hitung lebar proporsional jika centang rasio aspek aktif
+                        targetHeight = h;
+                        targetWidth = keepAspectRatio.checked ? Math.round((h / fileObj.originalHeight) * fileObj.originalWidth) : fileObj.originalWidth;
+                    }
+                }
+
+                // Atur ukuran canvas
+                canvas.width = targetWidth;
+                canvas.height = targetHeight;
+
+                // Jika format target JPEG, isi background transparan dengan warna pilihan (Default putih)
+                if (outputMimeType === 'image/jpeg') {
+                    ctx.fillStyle = bgColorPicker.value;
+                    ctx.fillRect(0, 0, targetWidth, targetHeight);
+                }
+
+                // Gambar aset ke canvas dengan dimensi baru
+                ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
+
+                // Ekspor canvas ke blob sesuai mimetype dan opsi kualitas
+                const quality = parseFloat(qualityRange.value) / 100;
+
+                canvas.toBlob((blob) => {
+                    if (blob) {
+                        resolve({ blob: blob });
+                    } else {
+                        reject(new Error("Canvas export failed"));
+                    }
+                }, outputMimeType, quality);
+            });
+        }
+
+        // --- UNDUH SATU BERKAS ---
+        window.downloadSingleFile = function(id) {
+            const fileObj = filesArray.find(f => f.id === id);
+            if (!fileObj || !fileObj.outputBlob) return;
+
+            const url = URL.createObjectURL(fileObj.outputBlob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileObj.outputName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        };
+
+        // --- UNDUH SEMUA BERKAS SEBAGAI ZIP ---
+        downloadAllBtn.addEventListener('click', () => {
+            const successFiles = filesArray.filter(f => f.status === 'success' && f.outputBlob);
+            if (successFiles.length === 0) {
+                showToast("Tidak ada gambar hasil konversi yang siap diunduh.", "error");
+                return;
+            }
+
+            // Jika hanya ada 1 gambar, langsung unduh single file saja demi kecepatan
+            if (successFiles.length === 1) {
+                downloadSingleFile(successFiles[0].id);
+                return;
+            }
+
+            downloadAllBtn.disabled = true;
+            downloadAllBtn.innerHTML = `
+                <div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                <span>Mengompresi ZIP...</span>
+            `;
+
+            const zip = new JSZip();
+            successFiles.forEach(fileObj => {
+                zip.file(fileObj.outputName, fileObj.outputBlob);
+            });
+
+            zip.generateAsync({ type: 'blob' }).then(content => {
+                const url = URL.createObjectURL(content);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `PixelForge_Converted_Images.zip`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+
+                downloadAllBtn.disabled = false;
+                downloadAllBtn.innerHTML = `
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    <span>Unduh Semua (.ZIP)</span>
+                `;
+                lucide.createIcons();
+                showToast("File ZIP berhasil dibuat dan diunduh!", "success");
+            }).catch(err => {
+                console.error(err);
+                showToast("Gagal membuat ZIP.", "error");
+                downloadAllBtn.disabled = false;
+            });
+        });
+
+        // --- HITUNG TOTAL PENGHEMATAN UKURAN BERKAS ---
+        function calculateTotalSavings() {
+            const successFiles = filesArray.filter(f => f.status === 'success');
+            if (successFiles.length === 0) return;
+
+            let totalIn = 0;
+            let totalOut = 0;
+
+            successFiles.forEach(f => {
+                totalIn += f.originalSize;
+                totalOut += f.outputSize;
+            });
+
+            totalOutputSizeDisp.textContent = formatBytes(totalOut);
+            
+            const diff = totalIn - totalOut;
+            const percent = Math.round((diff / totalIn) * 100);
+
+            if (percent > 0) {
+                totalSavingsPercentDisp.textContent = `Hemat ${percent}%`;
+                totalSavingsPercentDisp.className = "text-emerald-400 font-bold bg-emerald-500/10 px-1.5 py-0.5 rounded";
+            } else {
+                totalSavingsPercentDisp.textContent = `Lebih Besar +${Math.abs(percent)}%`;
+                totalSavingsPercentDisp.className = "text-amber-400 font-bold bg-amber-500/10 px-1.5 py-0.5 rounded";
+            }
+
+            totalSavingsContainer.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
